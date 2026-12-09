@@ -94,49 +94,45 @@
     .spinner{width:36px;height:36px;border:4px solid #ddd;border-top-color:#2e7d32;border-radius:50%;animation:spin .7s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
     .ov-txt{font-size:0.8rem;font-weight:600;color:#555}
-   /* CSS BUAT SEMUA HP + TABLET TEGAK & MIRING */
-@media(max-width:1024px){
-  body{padding:8px}
-  .login-container{margin:10px auto;padding:20px 14px;max-width:100%;border-radius:10px}
-  .logo-sekolah{width:70px;height:70px}
-  .header{padding:14px 12px}
-  .header h2{font-size:1rem}
-  .header .sub{font-size:0.8rem}
-  .btn-logout{top:10px;right:10px;padding:6px 10px;font-size:0.75rem}
-  select,input[type=text],input[type=password],input[type=number]{padding:12px;font-size:1rem}
-  
-  table{font-size:0.8rem}
-  thead th{font-size:0.75rem !important;padding:6px 3px !important}
-  tbody td{padding:5px 2px !important}
-  tbody td input{
-    width:48px !important;
-    min-width:48px !important;
-    max-width:48px !important;
-    height:38px !important;
-    font-size:1.1rem !important;
-    padding:4px 2px !important;
-    border:2px solid #e0e0e0 !important;
-    border-radius:6px !important;
-    box-sizing:border-box !important;
-    text-align:center !important;
-    -webkit-appearance:none !important;
-    appearance:none !important;
-  }
-  tbody td.nama-col{min-width:140px !important;font-size:0.8rem !important}
-  tbody td.no-col{min-width:25px !important}
-  thead th{font-size:0.65rem !important;padding:5px 3px !important}
-}
-     .tbl-info{font-size:0.7rem}
-  .btn-edit-guru{font-size:0.78rem;padding:8px}
-  .guru-card .guru-row{font-size:0.78rem}
-  .guru-card .guru-row .lbl{min-width:90px}
-  .preview-tbl{font-size:0.65rem}
-  .preview-tbl thead th{font-size:0.6rem;padding:5px 3px}
-  .preview-tbl tbody td{font-size:0.65rem;padding:4px 2px}
-  .preview-tbl tbody td.p-nama{min-width:100px}
-  tbody td.hasil-col[style*="font-weight:800"]{font-size:1.0rem !important}
-}  
- } 
+    /* CSS BUAT SEMUA HP + TABLET TEGAK & MIRING */
+    @media(max-width:1024px){
+      body{padding:8px}
+      .login-container{margin:10px auto;padding:20px 14px;max-width:100%;border-radius:10px}
+      .logo-sekolah{width:70px;height:70px}
+      .header{padding:14px 12px}
+      .header h2{font-size:1rem}
+      .header .sub{font-size:0.8rem}
+      .btn-logout{top:10px;right:10px;padding:6px 10px;font-size:0.75rem}
+      select,input[type=text],input[type=password],input[type=number]{padding:12px;font-size:1rem}
+      table{font-size:0.8rem}
+      thead th{font-size:0.65rem !important;padding:5px 3px !important}
+      tbody td{padding:5px 2px !important}
+      tbody td input{
+        width:48px !important;
+        min-width:48px !important;
+        max-width:48px !important;
+        height:38px !important;
+        font-size:1.1rem !important;
+        padding:4px 2px !important;
+        border:2px solid #e0e0e0 !important;
+        border-radius:6px !important;
+        box-sizing:border-box !important;
+        text-align:center !important;
+        -webkit-appearance:none !important;
+        appearance:none !important;
+      }
+      tbody td.nama-col{min-width:140px !important;font-size:0.8rem !important}
+      tbody td.no-col{min-width:25px !important}
+      .tbl-info{font-size:0.7rem}
+      .btn-edit-guru{font-size:0.78rem;padding:8px}
+      .guru-card .guru-row{font-size:0.78rem}
+      .guru-card .guru-row .lbl{min-width:90px}
+      .preview-tbl{font-size:0.65rem}
+      .preview-tbl thead th{font-size:0.6rem;padding:5px 3px}
+      .preview-tbl tbody td{font-size:0.65rem;padding:4px 2px}
+      .preview-tbl tbody td.p-nama{min-width:100px}
+      tbody td.hasil-col[style*="font-weight:800"]{font-size:1.0rem !important}
+    }
   </style>
 </head>
 <body>
@@ -301,6 +297,88 @@
   window.onload = function() {
     document.addEventListener('paste', handleVerticalPaste);
   };
+
+  // ── PERHITUNGAN REAL-TIME (AUTO CALCULATE) ───────────────
+  function parseNilai(val) {
+    if (val === '' || val === null || val === undefined) return null;
+    var num = parseFloat(String(val).replace(',', '.'));
+    return isNaN(num) ? null : num;
+  }
+
+  function hitungRata(arr) {
+    var sum = 0, count = 0;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] !== null) {
+        sum += arr[i];
+        count++;
+      }
+    }
+    return count > 0 ? (sum / count) : null;
+  }
+
+  function formatAngka(val) {
+    if (val === null) return '-';
+    return Number.isInteger(val) ? String(val) : val.toFixed(1);
+  }
+
+  function hitungBaris(tr) {
+    if (!tr) return;
+    var getVal = function(col) {
+      var inp = tr.querySelector('input[data-col="' + col + '"]');
+      return inp ? parseNilai(inp.value) : null;
+    };
+
+    var th1 = getVal('th1'), th2 = getVal('th2'), th3 = getVal('th3'), th4 = getVal('th4'), th5 = getVal('th5');
+    var ph1 = getVal('ph1'), ph2 = getVal('ph2');
+    var sts = getVal('sts'), pat = getVal('pat');
+
+    var rataTH = hitungRata([th1, th2, th3, th4, th5]);
+    var rataPH = hitungRata([ph1, ph2]);
+    var hph    = hitungRata([rataTH, rataPH]);
+    var raporRaw = hitungRata([hph, sts, pat]);
+
+    var tdRataTH = tr.querySelector('.cell-ratath');
+    var tdRataPH = tr.querySelector('.cell-rataph');
+    var tdHPH    = tr.querySelector('.cell-hph');
+    var tdRapor  = tr.querySelector('.cell-rapor');
+    var tdKet    = tr.querySelector('.cell-ket');
+
+    if (tdRataTH) tdRataTH.textContent = formatAngka(rataTH);
+    if (tdRataPH) tdRataPH.textContent = formatAngka(rataPH);
+    if (tdHPH)    tdHPH.textContent    = formatAngka(hph);
+
+    if (raporRaw !== null) {
+      var raporFinal = Math.round(raporRaw);
+      var lulus = raporFinal >= 75;
+      if (tdRapor) {
+        tdRapor.textContent = raporFinal;
+        tdRapor.style.color = lulus ? '#1b5e20' : '#b71c1c';
+      }
+      if (tdKet) {
+        tdKet.textContent = lulus ? 'Tuntas' : 'Remedial';
+        tdKet.style.color = lulus ? '#1b5e20' : '#b71c1c';
+      }
+    } else {
+      if (tdRapor) {
+        tdRapor.textContent = '-';
+        tdRapor.style.color = '#555';
+      }
+      if (tdKet) {
+        tdKet.textContent = '-';
+        tdKet.style.color = '#555';
+      }
+    }
+  }
+
+  function onInputNilai(inp) {
+    // Batasi rentang nilai 0 - 100
+    if (inp.value !== '') {
+      var v = parseFloat(inp.value);
+      if (v > 100) inp.value = 100;
+      if (v < 0)   inp.value = 0;
+    }
+    hitungBaris(inp.closest('tr'));
+  }
 
   // ── API HELPERS ──────────────────────────────────────────
   function apiGet(params) {
@@ -485,23 +563,25 @@
         var html = '';
         for (var i = 0; i < list.length; i++) {
           var d = list[i];
+          var raporVal = d.rapor ? Math.round(Number(d.rapor)) : '-';
+          var raporClr = d.rapor ? (Number(d.rapor) >= 75 ? '#1b5e20' : '#b71c1c') : '#555';
           html += '<tr>' +
             '<td class="no-col">' + d.no + '</td>' +
             '<td class="nama-col">' + d.nama + '</td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.th1||'') + '" data-nama="' + d.nama + '" data-col="th1"></td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.th2||'') + '" data-nama="' + d.nama + '" data-col="th2"></td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.th3||'') + '" data-nama="' + d.nama + '" data-col="th3"></td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.th4||'') + '" data-nama="' + d.nama + '" data-col="th4"></td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.th5||'') + '" data-nama="' + d.nama + '" data-col="th5"></td>' +
-            '<td class="hasil-col">' + (d.rataTH||'-') + '</td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.ph1||'') + '" data-nama="' + d.nama + '" data-col="ph1"></td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.ph2||'') + '" data-nama="' + d.nama + '" data-col="ph2"></td>' +
-            '<td class="hasil-col">' + (d.rataPH||'-') + '</td>' +
-            '<td class="hasil-col">' + (d.hph||'-') + '</td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.sts||'') + '" data-nama="' + d.nama + '" data-col="sts"></td>' +
-            '<td><input type="number" min="0" max="100" value="' + (d.pat||'') + '" data-nama="' + d.nama + '" data-col="pat"></td>' +
-            '<td class="hasil-col" style="font-weight:800;color:' + (Number(d.rapor)>=75?'#1b5e20':'#b71c1c') + '">' + (d.rapor ? Math.round(Number(d.rapor)) : '-') + '</td>' +
-            '<td class="hasil-col" style="font-style:italic">' + (d.ket||'-') + '</td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.th1||'') + '" data-nama="' + d.nama + '" data-col="th1"></td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.th2||'') + '" data-nama="' + d.nama + '" data-col="th2"></td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.th3||'') + '" data-nama="' + d.nama + '" data-col="th3"></td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.th4||'') + '" data-nama="' + d.nama + '" data-col="th4"></td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.th5||'') + '" data-nama="' + d.nama + '" data-col="th5"></td>' +
+            '<td class="hasil-col cell-ratath">' + (d.rataTH||'-') + '</td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.ph1||'') + '" data-nama="' + d.nama + '" data-col="ph1"></td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.ph2||'') + '" data-nama="' + d.nama + '" data-col="ph2"></td>' +
+            '<td class="hasil-col cell-rataph">' + (d.rataPH||'-') + '</td>' +
+            '<td class="hasil-col cell-hph">' + (d.hph||'-') + '</td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.sts||'') + '" data-nama="' + d.nama + '" data-col="sts"></td>' +
+            '<td><input type="number" min="0" max="100" oninput="onInputNilai(this)" value="' + (d.pat||'') + '" data-nama="' + d.nama + '" data-col="pat"></td>' +
+            '<td class="hasil-col cell-rapor" style="font-weight:800;color:' + raporClr + '">' + raporVal + '</td>' +
+            '<td class="hasil-col cell-ket" style="font-style:italic">' + (d.ket||'-') + '</td>' +
             '</tr>';
         }
         document.getElementById('tblBody').innerHTML          = html;
@@ -536,7 +616,7 @@
         document.getElementById('btnSaveAll').disabled = false;
         if (res.ok) {
           toast('✅ ' + res.msg);
-          setTimeout(function() { loadTabel(mapel, kelas); }, 1000);
+          setTimeout(function() { loadTabel(mapel, kelas); }, 800);
         } else { toast('❌ ' + (res.msg||'Gagal menyimpan'), true); }
       })
       .catch(function(e) {
@@ -548,8 +628,12 @@
 
   function kosongkanTabel() {
     if (!confirm('Kosongkan semua input di tabel?')) return;
-    var inputs = document.querySelectorAll('#tblBody input');
-    for (var i = 0; i < inputs.length; i++) inputs[i].value = '';
+    var rows = document.querySelectorAll('#tblBody tr');
+    for (var r = 0; r < rows.length; r++) {
+      var inputs = rows[r].querySelectorAll('input');
+      for (var i = 0; i < inputs.length; i++) inputs[i].value = '';
+      hitungBaris(rows[r]);
+    }
     toast('🗑️ Input tabel dikosongkan!');
   }
 
@@ -699,8 +783,9 @@
       var target = allInputs[startIndex + i];
       if (!target) break;
       target.value = rows[i].trim().replace(',', '.');
+      hitungBaris(target.closest('tr'));
     }
-    toast('✅ ' + rows.length + ' data berhasil di-paste!');
+    toast('✅ ' + rows.length + ' data berhasil di-paste & dihitung!');
   }
 
   // ── HELPERS ──────────────────────────────────────────────
